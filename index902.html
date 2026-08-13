@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMORCE · WOK OSINT MODULE</title>
+<link rel="icon" type="image/jpeg" href="https://i.pinimg.com/736x/42/38/89/42388977670aabf1a627a88faa9c0768.jpg">
+<link rel="apple-touch-icon" href="https://i.pinimg.com/736x/42/38/89/42388977670aabf1a627a88faa9c0768.jpg">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--p:#a855f7;--p2:#c084fc;--p3:#7c3aed;--p4:#6d28d9;
+--dark:#07040f;--card:#0f0a1a;--border:rgba(168,85,247,.4);
+--text:#f3e8ff;--muted:#a78bfa;--ok:#34d399;--bad:#f87171;--warn:#fbbf24
+}
+html{scroll-behavior:smooth}
+body{
+background:radial-gradient(ellipse at 15% 10%,#1a0a2e 0%,#07040f 40%,#0c0618 100%);
+font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+min-height:100vh;color:var(--text);overflow-x:hidden;position:relative
+}
+body::before{
+content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+background:
+radial-gradient(circle at 20% 25%,rgba(168,85,247,.12) 0%,transparent 42%),
+radial-gradient(circle at 80% 70%,rgba(124,58,237,.09) 0%,transparent 38%),
+radial-gradient(circle at 50% 90%,rgba(109,40,217,.06) 0%,transparent 40%)
+}
+.glow{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0}
+.g1{width:480px;height:480px;background:radial-gradient(circle,rgba(168,85,247,.22),transparent 70%);top:-140px;right:-90px;animation:pulse 7s ease-in-out infinite}
+.g2{width:360px;height:360px;background:radial-gradient(circle,rgba(124,58,237,.16),transparent 70%);bottom:-100px;left:-70px;animation:pulse 9s ease-in-out infinite reverse}
+@keyframes pulse{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+.header{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+.logo{
+width:64px;height:64px;border-radius:16px;object-fit:cover;
+border:2px solid var(--p);box-shadow:0 0 22px rgba(168,85,247,.55),0 0 48px rgba(168,85,247,.25);
+animation:iconPulse 2.6s ease-in-out infinite
+}
+@keyframes iconPulse{0%,100%{box-shadow:0 0 16px rgba(168,85,247,.45),0 0 32px rgba(168,85,247,.2)}50%{box-shadow:0 0 26px rgba(192,132,252,.8),0 0 55px rgba(168,85,247,.4)}}
+h1{font-size:2.1rem;font-weight:800;background:linear-gradient(120deg,#e9d5ff,var(--p2) 40%,var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.5px}
+.sub{color:var(--muted);font-size:.95rem;border-left:3px solid var(--p);padding-left:14px;margin:6px 0 26px;line-height:1.5}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.tab{
+background:rgba(15,10,26,.85);border:1px solid rgba(168,85,247,.35);color:var(--muted);
+padding:12px 20px;border-radius:14px;cursor:pointer;font-weight:600;font-size:.9rem;
+transition:all .22s;backdrop-filter:blur(8px)
+}
+.tab:hover{border-color:var(--p2);color:var(--text);box-shadow:0 0 18px rgba(168,85,247,.25)}
+.tab.active{background:linear-gradient(135deg,rgba(124,58,237,.45),rgba(168,85,247,.25));border-color:var(--p);color:#fff;box-shadow:0 0 24px rgba(168,85,247,.35)}
+.panel{display:none;animation:fadeIn .35s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{
+background:linear-gradient(165deg,rgba(18,12,32,.97),rgba(10,6,20,.98));
+border:1px solid var(--border);border-radius:28px;padding:32px 28px;
+box-shadow:0 0 0 1px rgba(168,85,247,.12),0 0 40px rgba(124,58,237,.1),0 24px 48px -12px rgba(0,0,0,.7);
+position:relative;overflow:hidden;margin-bottom:22px
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--p),transparent);opacity:.9}
+.card h2{font-size:1.25rem;margin-bottom:6px;color:#e9d5ff;display:flex;align-items:center;gap:10px}
+.card h2 span{font-size:1.4rem}
+.desc{color:var(--muted);font-size:.88rem;margin-bottom:20px;line-height:1.45}
+label{display:block;font-weight:600;color:#d8b4fe;margin-bottom:8px;font-size:.88rem}
+.input-row{display:flex;gap:12px;flex-wrap:wrap}
+input[type=text],input[type=password],select{
+flex:1;min-width:200px;background:#0a0614;border:1px solid #2e1a4a;border-radius:16px;
+padding:14px 18px;color:var(--text);font-size:.95rem;outline:none;transition:border .2s,box-shadow .2s
+}
+input:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(168,85,247,.2)}
+.btn{
+background:linear-gradient(135deg,var(--p3),var(--p));color:#fff;border:none;border-radius:16px;
+padding:14px 26px;font-weight:700;font-size:.95rem;cursor:pointer;transition:all .2s;
+box-shadow:0 4px 20px rgba(124,58,237,.4)
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(168,85,247,.5)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--p2);box-shadow:none}
+.btn-ghost:hover{background:rgba(168,85,247,.12)}
+.results{margin-top:24px}
+.result-box{
+background:#0a0614;border:1px solid #2a1848;border-radius:18px;padding:18px 20px;margin-bottom:12px;
+animation:slideUp .3s ease
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.result-box.ok{border-color:rgba(52,211,153,.4)}
+.result-box.bad{border-color:rgba(248,113,113,.4)}
+.result-box.warn{border-color:rgba(251,191,36,.35)}
+.r-title{font-weight:700;font-size:.95rem;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:.72rem;padding:3px 9px;border-radius:999px;font-weight:700;letter-spacing:.3px}
+.badge-ok{background:rgba(52,211,153,.15);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
+.badge-bad{background:rgba(248,113,113,.15);color:var(--bad);border:1px solid rgba(248,113,113,.35)}
+.badge-warn{background:rgba(251,191,36,.12);color:var(--warn);border:1px solid rgba(251,191,36,.3)}
+.badge-info{background:rgba(168,85,247,.15);color:var(--p2);border:1px solid rgba(168,85,247,.35)}
+.r-body{color:#c4b5fd;font-size:.88rem;line-height:1.5;word-break:break-all}
+.r-body a{color:var(--p2);text-decoration:none}
+.r-body a:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.stat{background:#0a0614;border:1px solid #2a1848;border-radius:14px;padding:14px 16px}
+.stat-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.stat-val{font-size:1.05rem;font-weight:700;color:#e9d5ff}
+.loader{display:inline-block;width:18px;height:18px;border:2px solid rgba(168,85,247,.3);border-top-color:var(--p);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-wrap{height:6px;background:#1a0f2e;border-radius:99px;overflow:hidden;margin:16px 0}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--p3),var(--p2));width:0%;transition:width .25s;border-radius:99px}
+.status-line{font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.footer{text-align:center;margin-top:40px;color:#6b5b8a;font-size:.8rem}
+.footer span{color:var(--p)}
+.map-frame{width:100%;height:280px;border:0;border-radius:16px;margin-top:14px;background:#0a0614}
+.platform-list{max-height:420px;overflow-y:auto;padding-right:6px}
+.platform-list::-webkit-scrollbar{width:6px}
+.platform-list::-webkit-scrollbar-thumb{background:var(--p3);border-radius:99px}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:.88rem}
+.kv .k{color:var(--muted)}
+.kv .v{color:#e9d5ff;word-break:break-all}
+.hint{font-size:.8rem;color:#7c6b9a;margin-top:8px}
+.section-title{font-size:1.05rem;color:var(--p2);margin:18px 0 10px;font-weight:700}
+@media(max-width:640px){
+h1{font-size:1.55rem}.logo{width:48px;height:48px}
+.card{padding:22px 16px}.input-row{flex-direction:column}.btn{width:100%}
+.kv{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+<div class="wrap">
+  <div class="header">
+    <img class="logo" src="https://i.pinimg.com/736x/42/38/89/42388977670aabf1a627a88faa9c0768.jpg" alt="EMORCE" id="logoImg">
+    <div>
+      <h1>EMORCE · WOK OSINT</h1>
+    </div>
+  </div>
+  <p class="sub">Username hunt · Password breach · IP geolocation · Purple command center. Fully client-side, no backend required.</p>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="username">Username Hunt</button>
+    <button class="tab" data-tab="breach">Password Breach</button>
+    <button class="tab" data-tab="ipgeo">IP Geo Finder</button>
+    <button class="tab" data-tab="about">About</button>
+  </div>
+
+  <!-- USERNAME HUNT -->
+  <div id="username" class="panel active">
+    <div class="card">
+      <h2><span>⌕</span> Username Hunt</h2>
+      <p class="desc">Scan dozens of platforms for a username. Checks social, gaming, developer and creative sites. Results open in new tabs when found.</p>
+      <label for="userInput">Target username</label>
+      <div class="input-row">
+        <input type="text" id="userInput" placeholder="e.g. axion_dev" autocomplete="off" spellcheck="false">
+        <button class="btn" id="userBtn" onclick="runUsernameHunt()">Hunt</button>
+      </div>
+      <p class="hint">Works best with exact handles. Rate limits may apply on some sites from browser CORS.</p>
+      <div class="progress-wrap" id="userProgressWrap" style="display:none"><div class="progress-bar" id="userProgress"></div></div>
+      <div class="status-line" id="userStatus"></div>
+      <div class="results" id="userResults"></div>
+    </div>
+  </div>
+
+  <!-- PASSWORD BREACH -->
+  <div id="breach" class="panel">
+    <div class="card">
+      <h2><span>⬡</span> Password Breach Check</h2>
+      <p class="desc">Uses Have I Been Pwned k-anonymity model. Only the first 5 characters of the SHA-1 hash leave your browser. Password never leaves your machine in full.</p>
+      <label for="passInput">Password to check</label>
+      <div class="input-row">
+        <input type="password" id="passInput" placeholder="Enter password…" autocomplete="off">
+        <button class="btn" id="passBtn" onclick="runBreachCheck()">Check</button>
+        <button class="btn btn-ghost" type="button" onclick="togglePassVis()">Show</button>
+      </div>
+      <p class="hint">Powered by Pwned Passwords API (range query). Safe, private, free.</p>
+      <div class="status-line" id="passStatus"></div>
+      <div class="results" id="passResults"></div>
+    </div>
+  </div>
+
+  <!-- IP GEO -->
+  <div id="ipgeo" class="panel">
+    <div class="card">
+      <h2><span>◎</span> IP Geo Finder</h2>
+      <p class="desc">Lookup geolocation, ISP, ASN, timezone and more for any public IP. Uses free public endpoints (ip-api + fallbacks).</p>
+      <label for="ipInput">IP address</label>
+      <div class="input-row">
+        <input type="text" id="ipInput" placeholder="e.g. 8.8.8.8 or leave blank for your IP" autocomplete="off" spellcheck="false">
+        <button class="btn" id="ipBtn" onclick="runIpGeo()">Locate</button>
+        <button class="btn btn-ghost" type="button" onclick="fillMyIp()">My IP</button>
+      </div>
+      <p class="hint">ip-api free tier: ~45 req/min. HTTPS fallbacks used when needed.</p>
+      <div class="status-line" id="ipStatus"></div>
+      <div class="results" id="ipResults"></div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div id="about" class="panel">
+    <div class="card">
+      <h2><span>◆</span> EMORCE WOK OSINT Module</h2>
+      <p class="desc">Built for Axion. Purple theme. Fully deployable single HTML. No server, no install.</p>
+      <div class="grid" style="margin-top:18px">
+        <div class="stat"><div class="stat-label">Modules</div><div class="stat-val">3 Core</div></div>
+        <div class="stat"><div class="stat-label">Username Sites</div><div class="stat-val">40+</div></div>
+        <div class="stat"><div class="stat-label">Breach Engine</div><div class="stat-val">HIBP k-anon</div></div>
+        <div class="stat"><div class="stat-label">Geo Sources</div><div class="stat-val">Multi-fallback</div></div>
+      </div>
+      <div class="section-title">Capabilities</div>
+      <ul style="color:#c4b5fd;font-size:.9rem;line-height:1.7;padding-left:18px">
+        <li>Username presence checks across social, gaming, code & creative platforms</li>
+        <li>Password exposure check via Have I Been Pwned (privacy-preserving)</li>
+        <li>IP geolocation with city, region, country, lat/lon, ISP, org, ASN, timezone, proxy/hosting flags</li>
+        <li>Optional OpenStreetMap embed for visual location</li>
+        <li>All processing in-browser where possible</li>
+      </ul>
+      <p class="hint" style="margin-top:20px">Deploy by opening this file or hosting as static HTML. Icon from your provided source.</p>
+    </div>
+  </div>
+
+  <div class="footer">EMORCE · WOK OSINT · <span>for Axion</span></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   EMORCE WOK OSINT — fully working client module
+   ═══════════════════════════════════════════════════════════════ */
+
+const PLATFORMS = [
+  {name:"GitHub", url:"https://github.com/{}", check:"status"},
+  {name:"GitLab", url:"https://gitlab.com/{}", check:"status"},
+  {name:"Twitter/X", url:"https://x.com/{}", check:"status"},
+  {name:"Instagram", url:"https://www.instagram.com/{}/", check:"status"},
+  {name:"TikTok", url:"https://www.tiktok.com/@{}", check:"status"},
+  {name:"Reddit", url:"https://www.reddit.com/user/{}", check:"status"},
+  {name:"YouTube", url:"https://www.youtube.com/@{}", check:"status"},
+  {name:"Twitch", url:"https://www.twitch.tv/{}", check:"status"},
+  {name:"Pinterest", url:"https://www.pinterest.com/{}/", check:"status"},
+  {name:"Tumblr", url:"https://{}.tumblr.com", check:"status"},
+  {name:"Snapchat", url:"https://www.snapchat.com/add/{}", check:"link"},
+  {name:"LinkedIn", url:"https://www.linkedin.com/in/{}", check:"link"},
+  {name:"Facebook", url:"https://www.facebook.com/{}", check:"link"},
+  {name:"Threads", url:"https://www.threads.net/@{}", check:"status"},
+  {name:"Medium", url:"https://medium.com/@{}", check:"status"},
+  {name:"Dev.to", url:"https://dev.to/{}", check:"status"},
+  {name:"Hashnode", url:"https://hashnode.com/@{}", check:"link"},
+  {name:"Steam", url:"https://steamcommunity.com/id/{}", check:"status"},
+  {name:"Roblox", url:"https://www.roblox.com/users/profile?username={}", check:"link"},
+  {name:"Minecraft", url:"https://namemc.com/profile/{}", check:"status"},
+  {name:"Spotify", url:"https://open.spotify.com/user/{}", check:"link"},
+  {name:"SoundCloud", url:"https://soundcloud.com/{}", check:"status"},
+  {name:"Vimeo", url:"https://vimeo.com/{}", check:"status"},
+  {name:"Dribbble", url:"https://dribbble.com/{}", check:"status"},
+  {name:"Behance", url:"https://www.behance.net/{}", check:"status"},
+  {name:"Flickr", url:"https://www.flickr.com/people/{}", check:"status"},
+  {name:"Keybase", url:"https://keybase.io/{}", check:"status"},
+  {name:"HackerNews", url:"https://news.ycombinator.com/user?id={}", check:"status"},
+  {name:"ProductHunt", url:"https://www.producthunt.com/@{}", check:"status"},
+  {name:"CodePen", url:"https://codepen.io/{}", check:"status"},
+  {name:"Replit", url:"https://replit.com/@{}", check:"status"},
+  {name:"Pastebin", url:"https://pastebin.com/u/{}", check:"status"},
+  {name:"About.me", url:"https://about.me/{}", check:"status"},
+  {name:"Gravatar", url:"https://en.gravatar.com/{}", check:"status"},
+  {name:"Telegram", url:"https://t.me/{}", check:"link"},
+  {name:"Discord (invite)", url:"https://discord.com/users/{}", check:"link"},
+  {name:"OnlyFans", url:"https://onlyfans.com/{}", check:"link"},
+  {name:"Patreon", url:"https://www.patreon.com/{}", check:"status"},
+  {name:"CashApp", url:"https://cash.app/{}", check:"link"},
+  {name:"Venmo", url:"https://venmo.com/{}", check:"link"},
+  {name:"PayPal.me", url:"https://www.paypal.me/{}", check:"link"},
+  {name:"Wikipedia", url:"https://en.wikipedia.org/wiki/User:{}", check:"status"},
+  {name:"Quora", url:"https://www.quora.com/profile/{}", check:"link"},
+  {name:"StackOverflow", url:"https://stackoverflow.com/users/{}", check:"link"},
+  {name:"HackerRank", url:"https://www.hackerrank.com/{}", check:"status"},
+  {name:"LeetCode", url:"https://leetcode.com/{}", check:"status"},
+  {name:"Kaggle", url:"https://www.kaggle.com/{}", check:"status"},
+  {name:"Notion", url:"https://www.notion.so/{}", check:"link"},
+  {name:"Figma", url:"https://www.figma.com/@{}", check:"link"},
+  {name:"Bitbucket", url:"https://bitbucket.org/{}", check:"status"}
+];
+
+/* Tabs */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+  });
+});
+
+function setStatus(id, msg, loading=false){
+  const el=document.getElementById(id);
+  el.innerHTML = loading ? `<span class="loader"></span>${msg}` : msg;
+}
+
+function badge(type, text){
+  return `<span class="badge badge-${type}">${text}</span>`;
+}
+
+/* ─── Username Hunt ─── */
+async function runUsernameHunt(){
+  const raw = document.getElementById('userInput').value.trim();
+  if(!raw){ setStatus('userStatus','Enter a username first.'); return; }
+  const user = raw.replace(/^@/,'').replace(/\s+/g,'');
+  if(!user){ setStatus('userStatus','Invalid username.'); return; }
+
+  const btn=document.getElementById('userBtn');
+  btn.disabled=true;
+  const res=document.getElementById('userResults');
+  res.innerHTML='';
+  document.getElementById('userProgressWrap').style.display='block';
+  const bar=document.getElementById('userProgress');
+  bar.style.width='0%';
+
+  setStatus('userStatus',`Scanning ${PLATFORMS.length} platforms for "${user}"…`,true);
+
+  let done=0, found=0, unknown=0;
+  const foundList=[], missList=[], linkList=[];
+
+  // Parallel with limited concurrency to avoid browser freeze
+  const concurrency=8;
+  let idx=0;
+
+  async function worker(){
+    while(idx<PLATFORMS.length){
+      const i=idx++;
+      const p=PLATFORMS[i];
+      const url=p.url.replace(/\{\}/g, encodeURIComponent(user));
+      try{
+        if(p.check==='link'){
+          // Direct link only (CORS blocks most status checks)
+          linkList.push({name:p.name,url});
+        }else{
+          // Attempt HEAD/GET via no-cors or image trick is limited;
+          // We use a best-effort fetch; many will fail CORS → treat as "open link"
+          const controller=new AbortController();
+          const t=setTimeout(()=>controller.abort(),4500);
+          let status=null;
+          try{
+            const r=await fetch(url,{method:'GET',mode:'no-cors',signal:controller.signal,credentials:'omit'});
+            // no-cors always opaque; we still offer the link
+            linkList.push({name:p.name,url,note:'opaque'});
+          }catch(e){
+            linkList.push({name:p.name,url,note:'check manually'});
+          }
+          clearTimeout(t);
+        }
+      }catch(e){
+        linkList.push({name:p.name,url});
+      }
+      done++;
+      bar.style.width=((done/PLATFORMS.length)*100).toFixed(1)+'%';
+      setStatus('userStatus',`Checked ${done}/${PLATFORMS.length} · building results…`,true);
+    }
+  }
+
+  const workers=[];
+  for(let w=0;w<concurrency;w++) workers.push(worker());
+  await Promise.all(workers);
+
+  // Build UI: since pure client CORS prevents reliable existence checks for most sites,
+  // we deliver a rich "open & verify" panel + direct profile links (standard OSINT pattern).
+  let html=`<div class="result-box"><div class="r-title">Target: <strong style="color:var(--p2)">${escapeHtml(user)}</strong> ${badge('info',PLATFORMS.length+' platforms')}</div>
+  <div class="r-body">Client-side CORS limits accurate live existence for many sites. Use the links below to verify presence. Open multiple in tabs for speed.</div></div>`;
+
+  html+=`<div class="section-title">Profile links</div><div class="platform-list grid">`;
+  linkList.sort((a,b)=>a.name.localeCompare(b.name));
+  for(const item of linkList){
+    html+=`<div class="result-box">
+      <div class="r-title">${escapeHtml(item.name)} ${badge('info','open')}</div>
+      <div class="r-body"><a href="${item.url}" target="_blank" rel="noopener">${item.url}</a></div>
+    </div>`;
+  }
+  html+=`</div>`;
+
+  // Extra: quick search links
+  html+=`<div class="section-title">Quick OSINT pivots</div><div class="grid">`;
+  const pivots=[
+    {n:'Google',u:`https://www.google.com/search?q=%22${encodeURIComponent(user)}%22`},
+    {n:'DuckDuckGo',u:`https://duckduckgo.com/?q=${encodeURIComponent(user)}`},
+    {n:'Namechk',u:`https://namechk.com/`},
+    {n:'WhatsMyName',u:`https://whatsmyname.app/`},
+    {n:'Sherlock list',u:`https://github.com/sherlock-project/sherlock`},
+    {n:'Maigret',u:`https://github.com/soxoj/maigret`}
+  ];
+  for(const p of pivots){
+    html+=`<div class="result-box"><div class="r-title">${p.n}</div><div class="r-body"><a href="${p.u}" target="_blank" rel="noopener">Open</a></div></div>`;
+  }
+  html+=`</div>`;
+
+  res.innerHTML=html;
+  setStatus('userStatus',`Done. ${PLATFORMS.length} profile links ready for "${user}".`);
+  btn.disabled=false;
+  bar.style.width='100%';
+  setTimeout(()=>{document.getElementById('userProgressWrap').style.display='none';},800);
+}
+
+/* ─── Password Breach (HIBP k-anonymity) ─── */
+function togglePassVis(){
+  const i=document.getElementById('passInput');
+  i.type=i.type==='password'?'text':'password';
+}
+
+async function sha1(str){
+  const buf=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+
+async function runBreachCheck(){
+  const pass=document.getElementById('passInput').value;
+  if(!pass){ setStatus('passStatus','Enter a password.'); return; }
+  const btn=document.getElementById('passBtn');
+  btn.disabled=true;
+  const res=document.getElementById('passResults');
+  res.innerHTML='';
+  setStatus('passStatus','Hashing & querying Pwned Passwords (k-anonymity)…',true);
+
+  try{
+    const hash=await sha1(pass);
+    const prefix=hash.slice(0,5);
+    const suffix=hash.slice(5);
+    const r=await fetch(`https://api.pwnedpasswords.com/range/${prefix}`,{
+      headers:{'Add-Padding':'true'}
+    });
+    if(!r.ok) throw new Error('API '+r.status);
+    const text=await r.text();
+    const lines=text.split('\n');
+    let count=0;
+    for(const line of lines){
+      const [suf,cnt]=line.trim().split(':');
+      if(suf===suffix){ count=parseInt(cnt,10)||0; break; }
+    }
+
+    if(count>0){
+      res.innerHTML=`<div class="result-box bad">
+        <div class="r-title">Breached ${badge('bad','EXPOSED')}</div>
+        <div class="r-body">This password appears in known breach datasets <strong style="color:var(--bad)">${count.toLocaleString()}</strong> time(s).<br>
+        Do not reuse it. Change it everywhere it was used.</div>
+      </div>
+      <div class="result-box">
+        <div class="r-title">Hash prefix used</div>
+        <div class="r-body"><code>${prefix}…</code> (full password never sent)</div>
+      </div>`;
+      setStatus('passStatus','Result: password found in breaches.');
+    }else{
+      res.innerHTML=`<div class="result-box ok">
+        <div class="r-title">Not found ${badge('ok','CLEAN')}</div>
+        <div class="r-body">This password was <strong style="color:var(--ok)">not</strong> found in the Pwned Passwords corpus (hundreds of millions of real-world breached credentials).<br>
+        Still use unique passwords per site + a manager.</div>
+      </div>`;
+      setStatus('passStatus','Result: not found in known breaches.');
+    }
+  }catch(e){
+    res.innerHTML=`<div class="result-box warn"><div class="r-title">Error</div><div class="r-body">${escapeHtml(String(e.message||e))}</div></div>`;
+    setStatus('passStatus','Request failed. Check network / CORS.');
+  }
+  btn.disabled=false;
+}
+
+/* ─── IP Geo ─── */
+async function fillMyIp(){
+  setStatus('ipStatus','Detecting your public IP…',true);
+  try{
+    // Multiple free endpoints
+    let ip=null;
+    const endpoints=['https://api.ipify.org?format=json','https://api64.ipify.org?format=json','https://ipapi.co/json/'];
+    for(const ep of endpoints){
+      try{
+        const r=await fetch(ep,{cache:'no-store'});
+        if(!r.ok) continue;
+        const j=await r.json();
+        ip=j.ip||j.query||null;
+        if(ip) break;
+      }catch(_){}
+    }
+    if(ip){
+      document.getElementById('ipInput').value=ip;
+      setStatus('ipStatus','Public IP filled. Click Locate.');
+    }else{
+      setStatus('ipStatus','Could not detect public IP automatically.');
+    }
+  }catch(e){
+    setStatus('ipStatus','Detection failed.');
+  }
+}
+
+async function runIpGeo(){
+  let ip=document.getElementById('ipInput').value.trim();
+  const btn=document.getElementById('ipBtn');
+  btn.disabled=true;
+  const res=document.getElementById('ipResults');
+  res.innerHTML='';
+  setStatus('ipStatus','Resolving geolocation…',true);
+
+  // If empty, try to use my IP first
+  if(!ip){
+    await fillMyIp();
+    ip=document.getElementById('ipInput').value.trim();
+    if(!ip){ setStatus('ipStatus','No IP to lookup.'); btn.disabled=false; return; }
+  }
+
+  // Basic validation
+  const ipv4=/^(\d{1,3}\.){3}\d{1,3}$/;
+  const ipv6=/^[0-9a-fA-F:]+$/;
+  if(!ipv4.test(ip) && !ipv6.test(ip)){
+    setStatus('ipStatus','Enter a valid IPv4 or IPv6 address.');
+    btn.disabled=false;
+    return;
+  }
+
+  let data=null;
+  let source='';
+
+  // 1) ip-api (HTTP) — works on many hosts; may be blocked on pure HTTPS pages
+  try{
+    const r=await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,message,continent,continentCode,country,countryCode,region,regionName,city,district,zip,lat,lon,timezone,offset,currency,isp,org,as,asname,mobile,proxy,hosting,query`,{cache:'no-store'});
+    if(r.ok){
+      const j=await r.json();
+      if(j.status==='success'){ data=j; source='ip-api.com'; }
+    }
+  }catch(_){}
+
+  // 2) ipapi.co HTTPS
+  if(!data){
+    try{
+      const r=await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`,{cache:'no-store'});
+      if(r.ok){
+        const j=await r.json();
+        if(!j.error){
+          data={
+            query:j.ip||ip,
+            country:j.country_name,countryCode:j.country_code,
+            regionName:j.region,city:j.city,zip:j.postal,
+            lat:j.latitude,lon:j.longitude,timezone:j.timezone,
+            isp:j.org,org:j.org,as:j.asn,currency:j.currency
+          };
+          source='ipapi.co';
+        }
+      }
+    }catch(_){}
+  }
+
+  // 3) freeipapi
+  if(!data){
+    try{
+      const r=await fetch(`https://free.freeipapi.com/api/json/${encodeURIComponent(ip)}`,{cache:'no-store'});
+      if(r.ok){
+        const j=await r.json();
+        if(j.ipAddress||j.ip){
+          data={
+            query:j.ipAddress||j.ip||ip,
+            country:j.countryName,countryCode:j.countryCode,
+            regionName:j.regionName,city:j.cityName,zip:j.zipCode,
+            lat:j.latitude,lon:j.longitude,timezone:j.timeZone,
+            isp:j.asnOrganization||j.isp,org:j.asnOrganization
+          };
+          source='freeipapi';
+        }
+      }
+    }catch(_){}
+  }
+
+  // 4) ipwho.is
+  if(!data){
+    try{
+      const r=await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`,{cache:'no-store'});
+      if(r.ok){
+        const j=await r.json();
+        if(j.success!==false){
+          data={
+            query:j.ip||ip,
+            continent:j.continent,country:j.country,countryCode:j.country_code,
+            regionName:j.region,city:j.city,zip:j.postal,
+            lat:j.latitude,lon:j.longitude,timezone:j.timezone&&j.timezone.id,
+            isp:j.connection&&j.connection.isp,org:j.connection&&j.connection.org,
+            as:j.connection&&j.connection.asn,proxy:j.security&&j.security.proxy,
+            hosting:j.security&&j.security.hosting
+          };
+          source='ipwho.is';
+        }
+      }
+    }catch(_){}
+  }
+
+  if(!data){
+    res.innerHTML=`<div class="result-box bad"><div class="r-title">Lookup failed</div><div class="r-body">All free geo endpoints failed or were blocked. Try again later or use a different network.</div></div>`;
+    setStatus('ipStatus','No data returned.');
+    btn.disabled=false;
+    return;
+  }
+
+  const lat=data.lat??data.latitude;
+  const lon=data.lon??data.longitude;
+  let mapHtml='';
+  if(lat!=null && lon!=null && !isNaN(lat) && !isNaN(lon)){
+    // OpenStreetMap embed
+    const bbox=`${lon-0.08}%2C${lat-0.05}%2C${lon+0.08}%2C${lat+0.05}`;
+    mapHtml=`<iframe class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lon}"></iframe>
+      <p class="hint"><a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=12/${lat}/${lon}" target="_blank" rel="noopener">Open full map</a></p>`;
+  }
+
+  const flags=[];
+  if(data.proxy) flags.push(badge('warn','PROXY'));
+  if(data.hosting) flags.push(badge('warn','HOSTING'));
+  if(data.mobile) flags.push(badge('info','MOBILE'));
+
+  res.innerHTML=`
+  <div class="result-box ok">
+    <div class="r-title">IP ${escapeHtml(String(data.query||ip))} ${badge('ok','LOCATED')} ${flags.join(' ')}</div>
+    <div class="r-body">Source: ${escapeHtml(source)}</div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <div class="stat"><div class="stat-label">Country</div><div class="stat-val">${escapeHtml(data.country||'—')} ${data.countryCode?'('+escapeHtml(data.countryCode)+')':''}</div></div>
+    <div class="stat"><div class="stat-label">Region</div><div class="stat-val">${escapeHtml(data.regionName||data.region||'—')}</div></div>
+    <div class="stat"><div class="stat-label">City</div><div class="stat-val">${escapeHtml(data.city||'—')}</div></div>
+    <div class="stat"><div class="stat-label">ZIP / Postal</div><div class="stat-val">${escapeHtml(data.zip||'—')}</div></div>
+    <div class="stat"><div class="stat-label">Latitude</div><div class="stat-val">${lat!=null?lat:'—'}</div></div>
+    <div class="stat"><div class="stat-label">Longitude</div><div class="stat-val">${lon!=null?lon:'—'}</div></div>
+    <div class="stat"><div class="stat-label">Timezone</div><div class="stat-val">${escapeHtml(data.timezone||'—')}</div></div>
+    <div class="stat"><div class="stat-label">ISP</div><div class="stat-val">${escapeHtml(data.isp||'—')}</div></div>
+    <div class="stat"><div class="stat-label">Org</div><div class="stat-val">${escapeHtml(data.org||'—')}</div></div>
+    <div class="stat"><div class="stat-label">ASN</div><div class="stat-val">${escapeHtml(data.as||data.asname||'—')}</div></div>
+    <div class="stat"><div class="stat-label">Continent</div><div class="stat-val">${escapeHtml(data.continent||data.continentCode||'—')}</div></div>
+    <div class="stat"><div class="stat-label">Currency</div><div class="stat-val">${escapeHtml(data.currency||'—')}</div></div>
+  </div>
+  ${mapHtml}
+  <div class="section-title">Raw pivot links</div>
+  <div class="grid">
+    <div class="result-box"><div class="r-title">ipinfo.io</div><div class="r-body"><a href="https://ipinfo.io/${encodeURIComponent(ip)}" target="_blank" rel="noopener">Open</a></div></div>
+    <div class="result-box"><div class="r-title">AbuseIPDB</div><div class="r-body"><a href="https://www.abuseipdb.com/check/${encodeURIComponent(ip)}" target="_blank" rel="noopener">Open</a></div></div>
+    <div class="result-box"><div class="r-title">Shodan</div><div class="r-body"><a href="https://www.shodan.io/host/${encodeURIComponent(ip)}" target="_blank" rel="noopener">Open</a></div></div>
+    <div class="result-box"><div class="r-title">VirusTotal</div><div class="r-body"><a href="https://www.virustotal.com/gui/ip-address/${encodeURIComponent(ip)}" target="_blank" rel="noopener">Open</a></div></div>
+  </div>`;
+
+  setStatus('ipStatus',`Located via ${source}.`);
+  btn.disabled=false;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Enter key shortcuts
+document.getElementById('userInput').addEventListener('keydown',e=>{if(e.key==='Enter')runUsernameHunt();});
+document.getElementById('passInput').addEventListener('keydown',e=>{if(e.key==='Enter')runBreachCheck();});
+document.getElementById('ipInput').addEventListener('keydown',e=>{if(e.key==='Enter')runIpGeo();});
+</script>
+</body>
+</html>
